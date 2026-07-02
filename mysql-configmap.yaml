@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mysql-config
+data:
+  # MySQL configuration
+  mysql-port: "3306"
+  mysql-host: "mysql-service"
+  # Custom MySQL settings
+  max-connections: "200"
+  innodb-buffer-pool-size: "128M"
+

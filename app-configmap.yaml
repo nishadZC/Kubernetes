@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+data:
+  # Database connection settings
+  DB_HOST: "mysql-service"
+  DB_PORT: "3306"
+  DB_NAME: "myappdb"
+
+  # Application settings
+  APP_PORT: "8080"
+  APP_ENV: "development"
+  LOG_LEVEL: "info"

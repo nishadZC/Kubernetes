@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: my-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: my-app
+  template:
+    metadata:
+      labels:
+        app: my-app
+    spec:
+      containers:
+        - name: app
+          image: busybox
+          command:
+            - sh
+            - -c
+            - |
+              echo "=== Application Configuration ==="
+              echo "Database Host: $DB_HOST"
+              echo "Database Port: $DB_PORT"
+              echo "Database Name: $DB_NAME"
+              echo "Database User: $DB_USER"
+              echo "App Port: $APP_PORT"
+              echo "Environment: $APP_ENV"
+              echo "=============================="
+
+              # Test MySQL connection (if mysql client is available)
+              # mysql -h $DB_HOST -u $DB_USER -p$DB_PASSWORD $DB_NAME -e "SELECT 1;"
+
+              # Keep container running
+              sleep 3600
+          envFrom:
+            - configMapRef:
+                name: app-config
+            - secretRef:
+                name: app-secret
