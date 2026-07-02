@@ -1,0 +1,49 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: emptydir-sharing
+  labels:
+    app: emptydir-demo
+
+spec:
+  containers:
+    - name: writer
+      image: busybox
+      command: ["sh", "-c"]
+      args:
+        - |
+          echo "Writer container started"
+          for i in 1 2 3 4 5; do
+            echo "Message $i from writer: $(date)" >> /shared/messages.txt
+            echo "Wrote message $i"
+            sleep 10
+          done
+          echo "Writer finished, sleeping..."
+          sleep 300
+      volumeMounts:
+        - name: shared-data
+          mountPath: /shared
+
+    - name: reader
+      image: busybox
+      command: ["sh", "-c"]
+      args:
+        - |
+          echo "Reader container started, waiting for data..."
+          while true; do
+            if [ -f /shared/messages.txt ]; then
+              echo "=== Current messages ==="
+              cat /shared/messages.txt
+              echo "======================"
+            else
+              echo "No messages file yet..."
+            fi
+            sleep 15
+          done
+      volumeMounts:
+        - name: shared-data
+          mountPath: /shared
+
+  volumes:
+    - name: shared-data
+      emptyDir: {}

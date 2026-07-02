@@ -1,0 +1,38 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: emptydir-cache
+
+spec:
+  containers:
+    - name: web-app
+      image: nginx:alpine
+      ports:
+        - containerPort: 80
+
+      volumeMounts:
+        - name: cache-volume
+          mountPath: /var/cache/nginx
+
+        - name: temp-volume
+          mountPath: /tmp/nginx
+
+      # Add some initial content
+      lifecycle:
+        postStart:
+          exec:
+            command:
+              - /bin/sh
+              - -c
+              - |
+                echo "<h1>Hello with Cache!</h1>" > /usr/share/nginx/html/index.html
+                echo "<p>Cache directory: /var/cache/nginx</p>" >> /usr/share/nginx/html/index.html
+                echo "<p>Temp directory: /tmp/nginx</p>" >> /usr/share/nginx/html/index.html
+                echo "<p>Pod started at: $(date)</p>" >> /usr/share/nginx/html/index.html
+
+  volumes:
+    - name: cache-volume
+      emptyDir: {}
+
+    - name: temp-volume
+      emptyDir: {}

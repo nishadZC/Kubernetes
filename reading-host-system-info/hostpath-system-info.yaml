@@ -1,0 +1,44 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: hostpath-system-info
+
+spec:
+  containers:
+    - name: system-reader
+      image: busybox
+      command: ["sh", "-c"]
+      args:
+        - |
+          echo "=== Host System Information ==="
+
+          echo "Kernel version:"
+          cat /host-proc/version
+
+          echo ""
+
+          echo "CPU information:"
+          cat /host-proc/cpuinfo | grep "model name" | head -1 || echo "CPU info not available"
+
+          echo ""
+
+          echo "Memory information:"
+          cat /host-proc/meminfo | grep -E "MemTotal|MemFree"
+
+          echo ""
+
+          echo "Host uptime:"
+          cat /host-proc/uptime
+
+          sleep 60
+
+      volumeMounts:
+        - name: proc-volume
+          mountPath: /host-proc
+          readOnly: true
+
+  volumes:
+    - name: proc-volume
+      hostPath:
+        path: /proc
+        type: Directory

@@ -1,0 +1,131 @@
+---
+# First: Create a StorageClass that uses manual PVs
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: manual-storage
+  annotations:
+    storageclass.kubernetes.io/is-default-class: "true"
+
+provisioner: kubernetes.io/no-provisioner
+volumeBindingMode: WaitForFirstConsumer
+reclaimPolicy: Delete
+
+---
+# Second: Create PVs that the StorageClass can use
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: demo-pv-1
+
+spec:
+  capacity:
+    storage: 2Gi
+
+  accessModes:
+    - ReadWriteOnce
+
+  persistentVolumeReclaimPolicy: Delete
+  storageClassName: manual-storage
+
+  hostPath:
+    path: /tmp/demo-storage-1
+    type: DirectoryOrCreate
+
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: demo-pv-2
+
+spec:
+  capacity:
+    storage: 2Gi
+
+  accessModes:
+    - ReadWriteOnce
+
+  persistentVolumeReclaimPolicy: Delete
+  storageClassName: manual-storage
+
+  hostPath:
+    path: /tmp/demo-storage-2
+    type: DirectoryOrCreate
+
+---
+# Third: Create a PVC that will automatically bind to a PV
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: demo-pvc
+
+spec:
+  storageClassName: manual-storage
+
+  accessModes:
+    - ReadWriteOnce
+
+  resources:
+    requests:
+      storage: 1Gi
+
+---
+# Fourth: Create a simple app that uses the storage
+apiVersion: v1
+kind: Pod
+metadata:
+  name: storage-demo
+  labels:
+    app: storage-demo
+
+spec:
+  containers:
+    - name: demo
+      image: busybox:latest
+      command: ["/bin/sh"]
+      args:
+        - -c
+        - |
+          echo "=== Storage Demo Started ==="
+
+          # Create initial content
+          echo "Hello from Kubernetes StorageClass!" > /data/welcome.txt
+          echo "Created at: $(date)" >> /data/welcome.txt
+          echo "This data persists even if the pod is deleted!" >> /data/welcome.txt
+
+          # Show what we created
+          echo "=== Initial Content ==="
+          ls -la /data/
+          cat /data/welcome.txt
+
+          # Keep adding data every 10 seconds
+          counter=1
+
+          while true; do
+            echo "=== Update #$counter at $(date) ==="
+
+            echo "Update $counter: $(date)" >> /data/updates.log
+
+            echo "Current files:"
+            ls -la /data/
+
+            echo "Number of updates so far:"
+            wc -l /data/updates.log
+
+            echo "Last 3 updates:"
+            tail -3 /data/updates.log
+
+            counter=$((counter + 1))
+
+            echo "Sleeping for 10 seconds..."
+            sleep 10
+          done
+
+      volumeMounts:
+        - name: storage
+          mountPath: /data
+
+  volumes:
+    - name: storage
+      persistentVolumeClaim:
+        claimName: demo-pvc

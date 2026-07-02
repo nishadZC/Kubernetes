@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: no-volume-example
+spec:
+  containers:
+  - name: data-loss-demo
+    image: busybox
+    command: ['sh', '-c']
+    args:
+     - |
+       echo "Creating important data..."
+       echo "Important data: $(date)" > /tmp/important.txt
+       echo "Data created! Check it:"
+       cat /tmp/important.txt
+       echo "Sleeping for 60 seconds..."
+       sleep 60
