@@ -1,0 +1,26 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+
+metadata:
+  name: web-app-policy
+  namespace: network-demo
+
+spec:
+  # Select pods with label app=web
+  podSelector:
+    matchLabels:
+      app: web
+
+  # Define policy types
+  policyTypes:
+    - Ingress
+
+  # Allow incoming traffic
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: client
+      ports:
+        - protocol: TCP
+          port: 80

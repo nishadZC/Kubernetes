@@ -1,0 +1,7 @@
+kubectl delete clusterrole cluster-pod-reader
+kubectl delete clusterrolebinding cluster-read-pods-binding
+kubectl delete -f role.yaml
+kubectl delete -f rolebinding.yaml
+kubectl delete -f sa.yaml
+kubectl delete -f test-user-token.yaml
+kubectl delete namespace demo-rbac
