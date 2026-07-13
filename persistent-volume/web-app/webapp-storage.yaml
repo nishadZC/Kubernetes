@@ -1,0 +1,83 @@
+---
+# PersistentVolume for the web application
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: webapp-pv
+
+spec:
+  capacity:
+    storage: 2Gi
+
+  accessModes:
+    - ReadWriteOnce
+
+  persistentVolumeReclaimPolicy: Retain
+
+  hostPath:
+    path: /tmp/webapp-data
+    type: DirectoryOrCreate
+
+---
+# PersistentVolumeClaim for the web application
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: webapp-pvc
+
+spec:
+  accessModes:
+    - ReadWriteOnce
+
+  resources:
+    requests:
+      storage: 1Gi
+
+---
+# Deployment using the PVC
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: webapp-deployment
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: webapp
+
+  template:
+    metadata:
+      labels:
+        app: webapp
+
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:alpine
+
+          ports:
+            - containerPort: 80
+
+          volumeMounts:
+            - name: webapp-storage
+              mountPath: /usr/share/nginx/html
+
+          # Initialize the website content
+          lifecycle:
+            postStart:
+              exec:
+                command:
+                  - /bin/sh
+                  - -c
+                  - |
+                    echo "<h1>Persistent Web App</h1>" > /usr/share/nginx/html/index.html
+                    echo "<p>This content persists across deployments!</p>" >> /usr/share/nginx/html/index.html
+                    echo "<p>Started: $(date)</p>" >> /usr/share/nginx/html/index.html
+                    echo "<p>Deployment: webapp-deployment</p>" >> /usr/share/nginx/html/index.html
+
+      volumes:
+        - name: webapp-storage
+          persistentVolumeClaim:
+            claimName: webapp-pvc

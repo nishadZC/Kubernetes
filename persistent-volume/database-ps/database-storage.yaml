@@ -1,0 +1,97 @@
+---
+# PersistentVolume for the database
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: database-pv
+
+spec:
+  capacity:
+    storage: 3Gi
+
+  accessModes:
+    - ReadWriteOnce
+
+  persistentVolumeReclaimPolicy: Retain
+
+  hostPath:
+    path: /tmp/database-data
+    type: DirectoryOrCreate
+
+---
+# PersistentVolumeClaim for the database
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: database-pvc
+
+spec:
+  accessModes:
+    - ReadWriteOnce
+
+  resources:
+    requests:
+      storage: 2Gi
+
+---
+# Simple database deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: simple-db
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: simple-db
+
+  template:
+    metadata:
+      labels:
+        app: simple-db
+
+    spec:
+      containers:
+        - name: database
+          image: busybox
+          command: ["sh", "-c"]
+          args:
+            - |
+              echo "Database starting..."
+
+              # Initialize database if it doesn't exist
+              if [ ! -f /db-data/initialized ]; then
+                echo "Initializing database..."
+                mkdir -p /db-data/tables
+
+                echo "Database initialized on $(date)" > /db-data/initialized
+                echo "user1,Alice,alice@example.com" > /db-data/tables/users.csv
+                echo "user2,Bob,bob@example.com" >> /db-data/tables/users.csv
+
+                echo "Database initialization complete"
+              else
+                echo "Database already initialized"
+                echo "Initialization date:"
+                cat /db-data/initialized
+              fi
+
+              # Simulate database operations
+              while true; do
+                echo "Database running... $(date)"
+                echo "Current users in database:"
+                cat /db-data/tables/users.csv
+                echo "Total users: $(wc -l < /db-data/tables/users.csv)"
+                echo "---"
+                sleep 60
+              done
+
+          volumeMounts:
+            - name: db-storage
+              mountPath: /db-data
+
+      volumes:
+        - name: db-storage
+          persistentVolumeClaim:
+            claimName: database-pvc

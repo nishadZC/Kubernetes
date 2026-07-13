@@ -1,0 +1,41 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: hostpath-basic-new
+
+spec:
+  containers:
+    - name: file-reader
+      image: busybox
+      command: ["sh", "-c"]
+      args:
+        - |
+          echo "New pod accessing existing data:"
+          echo "Contents of pod-info.txt:"
+
+          if [ -f /host-data/pod-info.txt ]; then
+            cat /host-data/pod-info.txt
+          else
+            echo "No pod-info.txt found"
+          fi
+
+          echo ""
+          echo "Last 5 log entries:"
+
+          if [ -f /host-data/logs/app.log ]; then
+            tail -5 /host-data/logs/app.log
+          else
+            echo "No log file found"
+          fi
+
+          sleep 60
+
+      volumeMounts:
+        - name: host-storage
+          mountPath: /host-data
+
+  volumes:
+    - name: host-storage
+      hostPath:
+        path: /tmp/k8s-hostpath-demo
+        type: Directory

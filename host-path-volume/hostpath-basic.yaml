@@ -1,0 +1,39 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: hostpath-basic
+
+spec:
+  containers:
+    - name: file-manager
+      image: busybox
+      command: ["sh", "-c"]
+      args:
+        - |
+          echo "Container started on host: $(hostname)"
+          echo "Writing persistent data..."
+
+          # Create some persistent data
+          mkdir -p /host-data/logs
+          echo "Pod: $(hostname)" > /host-data/pod-info.txt
+          echo "Started: $(date)" >> /host-data/pod-info.txt
+
+          # Simulate log writing
+          for i in $(seq 1 10); do
+            echo "Log entry $i: $(date)" >> /host-data/logs/app.log
+            echo "Wrote log entry $i"
+            sleep 5
+          done
+
+          echo "Data written to host path. Sleeping..."
+          sleep 300
+
+      volumeMounts:
+        - name: host-storage
+          mountPath: /host-data
+
+  volumes:
+    - name: host-storage
+      hostPath:
+        path: /tmp/k8s-hostpath-demo
+        type: DirectoryOrCreate

@@ -1,0 +1,39 @@
+---
+# ReadWriteOnce PV (most common)
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: rwo-pv
+
+spec:
+  capacity:
+    storage: 1Gi
+
+  accessModes:
+    - ReadWriteOnce
+
+  persistentVolumeReclaimPolicy: Delete
+
+  hostPath:
+    path: /tmp/rwo-storage
+    type: DirectoryOrCreate
+
+---
+# ReadOnlyMany PV (for shared content)
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: rom-pv
+
+spec:
+  capacity:
+    storage: 500Mi
+
+  accessModes:
+    - ReadOnlyMany
+
+  persistentVolumeReclaimPolicy: Retain
+
+  hostPath:
+    path: /tmp/rom-storage
+    type: DirectoryOrCreate

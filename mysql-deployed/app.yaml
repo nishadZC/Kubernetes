@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: my-app
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: my-app
+
+  template:
+    metadata:
+      labels:
+        app: my-app
+
+    spec:
+      containers:
+        - name: app
+          image: busybox
+
+          command:
+            - sh
+            - -c
+            - |
+              echo "=== My App Configuration ==="
+              echo "App Name: $APP_NAME"
+              echo "Debug Mode: $DEBUG"
+              echo "Database Host: $DB_HOST"
+              echo "Database Port: $DB_PORT"
+              echo "Database User: $MYSQL_USER"
+              echo "Database Name: $MYSQL_DATABASE"
+              echo "============================="
+              sleep 3600
+
+          envFrom:
+            - configMapRef:
+                name: app-config
+            - secretRef:
+                name: mysql-secret

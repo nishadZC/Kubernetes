@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: test-user-token
+  namespace: demo-rbac
+  annotations:
+    kubernetes.io/service-account.name: test-user
+
+type: kubernetes.io/service-account-token

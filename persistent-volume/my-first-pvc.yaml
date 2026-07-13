@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: my-first-pvc
+
+spec:
+  accessModes:
+    - ReadWriteOnce   # Must match the PV's access mode
+
+  resources:
+    requests:
+      storage: 500Mi  # Requesting 500 MiB (less than the PV's 1 GiB)
